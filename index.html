@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Solo Deals — Board Games On Sale</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0e0e0e;
+    --surface: #161616;
+    --card: #1c1c1c;
+    --border: #2a2a2a;
+    --accent: #d4a843;
+    --accent2: #c13b2a;
+    --text: #e8e2d4;
+    --muted: #7a7468;
+    --green: #4caf7d;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'IBM Plex Sans', sans-serif;
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  /* HEADER */
+  header {
+    border-bottom: 1px solid var(--border);
+    padding: 2rem 3rem;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    background: var(--surface);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo-block h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.2rem;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    color: var(--accent);
+    line-height: 1;
+  }
+
+  .logo-block .tagline {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--muted);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-top: 0.3rem;
+  }
+
+  .header-meta {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--muted);
+    text-align: right;
+  }
+
+  #last-updated {
+    color: var(--green);
+    display: block;
+    margin-top: 0.2rem;
+  }
+
+  /* MAIN */
+  main {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 3rem 3rem;
+  }
+
+  /* CONTROLS */
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 2.5rem;
+    flex-wrap: wrap;
+  }
+
+  .refresh-btn {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: var(--accent);
+    color: #0e0e0e;
+    border: none;
+    padding: 0.65rem 1.4rem;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+  }
+  .refresh-btn:hover { background: #e0b84e; transform: translateY(-1px); }
+  .refresh-btn:active { transform: translateY(0); }
+  .refresh-btn:disabled { background: var(--border); color: var(--muted); cursor: not-allowed; transform: none; }
+
+  .status-pill {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.7rem;
+    padding: 0.35rem 0.8rem;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--muted);
+    display: inline-block;
+  }
+  .dot.green { background: var(--green); animation: pulse 2s infinite; }
+  .dot.amber { background: var(--accent); animation: pulse 1s infinite; }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  /* GRID */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 1.5px;
+    background: var(--border);
+  }
+
+  /* CARD */
+  .card {
+    background: var(--card);
+    display: flex;
+    flex-direction: column;
+    transition: background 0.2s;
+    animation: fadeIn 0.4s ease both;
+  }
+  .card:hover { background: #222; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .card-img {
+    width: 100%;
+    aspect-ratio: 4/3;
+    object-fit: cover;
+    display: block;
+    filter: grayscale(20%) contrast(1.05);
+    transition: filter 0.3s;
+  }
+  .card:hover .card-img { filter: grayscale(0%) contrast(1.1); }
+
+  .card-img-placeholder {
+    width: 100%;
+    aspect-ratio: 4/3;
+    background: var(--surface);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 0.5rem;
+    color: var(--muted);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.7rem;
+  }
+
+  .card-img-placeholder svg { opacity: 0.3; }
+
+  .card-body {
+    padding: 1.4rem 1.5rem 1.2rem;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+
+  .card-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.15rem;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--text);
+  }
+
+  .sale-badge {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.65rem;
+    font-weight: 500;
+    background: var(--accent2);
+    color: #fff;
+    padding: 0.2rem 0.5rem;
+    white-space: nowrap;
+    flex-shrink: 0;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .price-row {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+  }
+
+  .price-sale {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 1.1rem;
+    color: var(--green);
+    font-weight: 500;
+  }
+
+  .price-original {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.8rem;
+    color: var(--muted);
+    text-decoration: line-through;
+  }
+
+  .card-desc {
+    font-size: 0.82rem;
+    line-height: 1.6;
+    color: #a09a92;
+    flex: 1;
+  }
+
+  .card-meta {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .meta-tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    padding: 0.2rem 0.5rem;
+    letter-spacing: 0.05em;
+  }
+
+  .card-footer {
+    padding: 0 1.5rem 1.4rem;
+  }
+
+  .buy-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.7rem 1rem;
+    background: transparent;
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    text-decoration: none;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    transition: background 0.2s, color 0.2s;
+  }
+  .buy-link:hover { background: var(--accent); color: #0e0e0e; }
+
+  /* LOADING */
+  .loading-state {
+    display: none;
+    text-align: center;
+    padding: 5rem 2rem;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.5rem;
+  }
+  .loading-state.active { display: flex; }
+
+  .spinner {
+    width: 40px;
+    height: 40px;
+    border: 2px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .loading-text {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+
+  .loading-subtext {
+    font-size: 0.7rem;
+    color: var(--border);
+    font-family: 'IBM Plex Mono', monospace;
+    margin-top: -0.5rem;
+  }
+
+  /* ERROR */
+  .error-state {
+    display: none;
+    padding: 3rem;
+    border: 1px solid var(--accent2);
+    color: var(--accent2);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.8rem;
+    line-height: 1.7;
+    background: #1a0e0e;
+  }
+  .error-state.active { display: block; }
+
+  /* SECTION LABEL */
+  .section-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--muted);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+  }
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .count-badge {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 0.1rem 0.5rem;
+    color: var(--accent);
+  }
+
+  @media (max-width: 600px) {
+    header { padding: 1.5rem; }
+    main { padding: 2rem 1rem; }
+    .logo-block h1 { font-size: 1.6rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-block">
+    <h1>SOLO DEALS</h1>
+    <div class="tagline">One-player board games on sale now</div>
+  </div>
+  <div class="header-meta">
+    AI-curated · Live deals
+    <span id="last-updated">—</span>
+  </div>
+</header>
+
+<main>
+  <div class="controls">
+    <button class="refresh-btn" id="fetchBtn" onclick="fetchDeals()">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+      Fetch Current Deals
+    </button>
+    <div class="status-pill">
+      <span class="dot" id="statusDot"></span>
+      <span id="statusText">Ready</span>
+    </div>
+  </div>
+
+  <div id="loadingState" class="loading-state">
+    <div class="spinner"></div>
+    <div class="loading-text">Searching for solo board game deals...</div>
+    <div class="loading-subtext">Querying retailers · Verifying prices · Checking availability</div>
+  </div>
+
+  <div id="errorState" class="error-state"></div>
+
+  <div id="resultsSection" style="display:none;">
+    <div class="section-label">
+      Current Deals <span class="count-badge" id="countBadge">0</span>
+    </div>
+    <div class="grid" id="grid"></div>
+  </div>
+</main>
+
+<script>
+const SYSTEM_PROMPT = `You are a board game deal researcher. Search the web for solo (1-player) board games currently on sale at major retailers (Amazon, BoardGameGeek Shop, Miniature Market, CoolStuffInc, Target, GameNerdz, etc.).
+
+Return a JSON array of exactly 9 deals. Each deal must be a real product currently discounted. Use this exact structure:
+
+[
+  {
+    "title": "Game Title",
+    "description": "2-3 sentence description covering theme, solo mode mechanics, and why it's great for solo play.",
+    "originalPrice": 49.99,
+    "salePrice": 29.99,
+    "discountPercent": 40,
+    "retailer": "Retailer Name",
+    "buyUrl": "https://...",
+    "thumbnailUrl": "https://...",
+    "playerCount": "1",
+    "playTime": "60-90 min",
+    "complexity": "Medium"
+  }
+]
+
+For thumbnailUrl: use the BGG image URL if known (e.g. https://cf.geekdo-images.com/...), or the retailer's product image URL.
+For buyUrl: use the actual product page URL.
+Return ONLY the JSON array. No markdown, no explanation.`;
+
+async function fetchDeals() {
+  const btn = document.getElementById('fetchBtn');
+  const dot = document.getElementById('statusDot');
+  const statusText = document.getElementById('statusText');
+  const loadingState = document.getElementById('loadingState');
+  const errorState = document.getElementById('errorState');
+  const resultsSection = document.getElementById('resultsSection');
+  const grid = document.getElementById('grid');
+
+  btn.disabled = true;
+  dot.className = 'dot amber';
+  statusText.textContent = 'Fetching...';
+  loadingState.classList.add('active');
+  errorState.classList.remove('active');
+  resultsSection.style.display = 'none';
+  grid.innerHTML = '';
+
+  try {
+    const response = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-20250514",
+        max_tokens: 4000,
+        tools: [{ type: "web_search_20250305", name: "web_search" }],
+        system: SYSTEM_PROMPT,
+        messages: [{
+          role: "user",
+          content: "Search for solo board games currently on sale right now at major online retailers. Find real deals with real URLs and actual discounted prices. Return the JSON array as instructed."
+        }]
+      })
+    });
+
+    if (!response.ok) {
+      const err = await response.json();
+      throw new Error(err.error?.message || `API error ${response.status}`);
+    }
+
+    const data = await response.json();
+
+    // Extract text content (JSON) from response
+    const textBlocks = data.content.filter(b => b.type === 'text');
+    let rawText = textBlocks.map(b => b.text).join('');
+
+    // Strip any accidental markdown fences
+    rawText = rawText.replace(/```json|```/g, '').trim();
+
+    // Find JSON array
+    const startIdx = rawText.indexOf('[');
+    const endIdx = rawText.lastIndexOf(']');
+    if (startIdx === -1 || endIdx === -1) throw new Error('No JSON array found in response.');
+
+    const deals = JSON.parse(rawText.slice(startIdx, endIdx + 1));
+
+    if (!Array.isArray(deals) || deals.length === 0) throw new Error('No deals returned.');
+
+    loadingState.classList.remove('active');
+    resultsSection.style.display = 'block';
+    document.getElementById('countBadge').textContent = deals.length;
+    document.getElementById('last-updated').textContent = new Date().toLocaleTimeString();
+    dot.className = 'dot green';
+    statusText.textContent = `${deals.length} deals found`;
+
+    deals.forEach((deal, i) => {
+      const card = buildCard(deal, i);
+      grid.appendChild(card);
+    });
+
+  } catch (err) {
+    loadingState.classList.remove('active');
+    errorState.classList.add('active');
+    errorState.innerHTML = `<strong>Error fetching deals:</strong><br><br>${err.message}<br><br>Make sure you're running this from claude.ai with web search enabled.`;
+    dot.className = 'dot';
+    statusText.textContent = 'Error';
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function buildCard(deal, index) {
+  const discount = deal.discountPercent
+    ? deal.discountPercent
+    : deal.originalPrice && deal.salePrice
+      ? Math.round((1 - deal.salePrice / deal.originalPrice) * 100)
+      : null;
+
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.style.animationDelay = `${index * 0.06}s`;
+
+  const imgHtml = deal.thumbnailUrl
+    ? `<img class="card-img" src="${escHtml(deal.thumbnailUrl)}" alt="${escHtml(deal.title)}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+       <div class="card-img-placeholder" style="display:none;">
+         <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 9h.01M15 9h.01M9 15h6"/></svg>
+         No image
+       </div>`
+    : `<div class="card-img-placeholder">
+         <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 9h.01M15 9h.01M9 15h6"/></svg>
+         No image
+       </div>`;
+
+  const priceHtml = deal.salePrice
+    ? `<div class="price-row">
+         <span class="price-sale">$${Number(deal.salePrice).toFixed(2)}</span>
+         ${deal.originalPrice ? `<span class="price-original">$${Number(deal.originalPrice).toFixed(2)}</span>` : ''}
+       </div>`
+    : '';
+
+  const tags = [
+    deal.playerCount ? `👤 ${deal.playerCount}p` : null,
+    deal.playTime ? `⏱ ${deal.playTime}` : null,
+    deal.complexity ? `◈ ${deal.complexity}` : null,
+    deal.retailer ? `🛒 ${deal.retailer}` : null,
+  ].filter(Boolean);
+
+  card.innerHTML = `
+    ${imgHtml}
+    <div class="card-body">
+      <div class="card-top">
+        <div class="card-title">${escHtml(deal.title)}</div>
+        ${discount ? `<span class="sale-badge">−${discount}%</span>` : ''}
+      </div>
+      ${priceHtml}
+      <p class="card-desc">${escHtml(deal.description || '')}</p>
+      <div class="card-meta">
+        ${tags.map(t => `<span class="meta-tag">${t}</span>`).join('')}
+      </div>
+    </div>
+    <div class="card-footer">
+      <a class="buy-link" href="${escHtml(deal.buyUrl || '#')}" target="_blank" rel="noopener">
+        View Deal
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M7 7h10v10"/></svg>
+      </a>
+    </div>
+  `;
+  return card;
+}
+
+function escHtml(str) {
+  return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+</script>
+</body>
+</html>
